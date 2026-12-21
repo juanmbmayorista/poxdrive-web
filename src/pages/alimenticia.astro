@@ -361,17 +361,19 @@ import VideoBlock from "../components/VideoBlock.astro";
   <div class="container" style="max-width: 820px;">
     <h2>¿Su planta necesita cumplir SENASA?</h2>
     <p>Solicitá una inspección técnica gratuita. Evaluamos el estado del sustrato, identificamos zonas de riesgo y especificamos el sistema correcto antes de presupuestar.</p>
-    <form id="form-alimenticia" onsubmit="
-      event.preventDefault();
-      document.getElementById('form-alimenticia').style.display='none';
-      document.getElementById('success-alimenticia').style.display='block';
-    ">
+    <form id="form-alimenticia" action="https://formspree.io/f/mzeerlqo" method="POST">
       <div class="form-row">
-        <input type="text" placeholder="Empresa / Planta" required />
-        <input type="text" placeholder="Localidad" required />
-        <input type="tel" placeholder="WhatsApp" required />
+        <input type="text" name="empresa" placeholder="Empresa / Planta" required />
+        <input type="text" name="localidad" placeholder="Localidad" required />
+        <input type="tel" name="whatsapp" placeholder="WhatsApp" required />
+        <input type="hidden" name="origen" value="landing-alimenticia" />
+        <input type="hidden" name="_subject" value="Solicitud de inspección - Alimenticia" />
+        <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off" />
         <button type="submit" class="btn-white">Solicitar inspección</button>
       </div>
+      <p id="error-alimenticia" style="display:none;margin-top:0.8rem;color:#fff;">
+        No pudimos enviar la solicitud. Escribinos por WhatsApp al +54 9 11 3820-0513.
+      </p>
     </form>
     <div id="success-alimenticia" class="success-msg">
       <h3>✓ Solicitud recibida</h3>
@@ -465,6 +467,42 @@ import VideoBlock from "../components/VideoBlock.astro";
 </footer>
 
   
+
+<script>
+  (function(){
+    var form = document.getElementById('form-alimenticia');
+    if (!form) return;
+    var ok = document.getElementById('success-alimenticia');
+    var err = document.getElementById('error-alimenticia');
+    var btn = form.querySelector('button[type="submit"]');
+    form.addEventListener('submit', async function(e){
+      e.preventDefault();
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+      btn.disabled = true;
+      btn.textContent = 'Enviando...';
+      err.style.display = 'none';
+      try {
+        var res = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Accept': 'application/json' },
+          body: new FormData(form)
+        });
+        if (res.ok) {
+          if (window.gtag) gtag('event', 'generate_lead', { form_id: 'alimenticia', page_path: location.pathname });
+          form.style.display = 'none';
+          ok.style.display = 'block';
+        } else {
+          err.style.display = 'block';
+        }
+      } catch (_) {
+        err.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Solicitar inspección';
+      }
+    });
+  })();
+</script>
 
 <script>
   (function(){
